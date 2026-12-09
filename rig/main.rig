@@ -12,13 +12,13 @@ fun main() -> Int
     warn(loc.USAGE)
     return 1
   match <command
-    .help
+    .help =>
       say(loc.help())
       0
-    .languages(no_color)
+    .languages(no_color) =>
       say(loc.language_list(table, not no_color and terminal()))
       0
-    .run(opts)
+    .run(opts) =>
       checked = loc.check_roots(opts)
       readable = true
       for c, i in ?checked
