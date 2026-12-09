@@ -1,4 +1,3 @@
-use std.math
 use std.sort
 use std.text
 use std.utf8
@@ -167,7 +166,7 @@ pub obj Report
     ))
     labels = ?@text.labels
     if labels.len > 0
-      shown = math.min(labels.len, SHOWN_LABELS)
+      shown = min(labels.len, SHOWN_LABELS)
       rows: List[List[String]] = List()
       for s in ?labels[..shown]
         !rows.push(skipped_row(+s.label, s.files, s.bytes, all_bytes))
@@ -189,7 +188,7 @@ pub obj Report
     if @binary.files > 0
       blabels = ?@binary.labels
       b = String(with_commas(@binary.files), " binary file", "" if @binary.files == 1 else "s", ", ", size(@binary.bytes), ": ")
-      shown = math.min(blabels.len, SHOWN_LABELS)
+      shown = min(blabels.len, SHOWN_LABELS)
       for s, k in ?blabels[..shown]
         !b.add(", ") if k > 0
         !b.add(s.label, " ", with_commas(s.files))
