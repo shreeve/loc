@@ -2,7 +2,6 @@
 # merge at the end; no order can change a sum.
 
 use std.file
-use std.math
 use std.par
 use std.slices
 use std.task
@@ -475,7 +474,7 @@ pub obj Root
 # the workers are set first, as the first task starts them.
 pub fun check_roots(opts: ?Options) -> List[Root]
   if opts.jobs as asked
-    _ = task.workers(math.min(asked, MOST_WORKERS))
+    _ = task.workers(min(asked, MOST_WORKERS))
   several = opts.roots.len > 1
   par.map(?opts.roots, |+several, root| check_root(root, several), limit: CHECKERS)
 
