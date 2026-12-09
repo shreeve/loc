@@ -321,7 +321,7 @@ sub json_str(out: !String, s: ?String)
       "\t" => !out.add("\\t")
       0x08 => !out.add("\\b")
       "\x0c" => !out.add("\\f")
-      c if c < ' '
+      c if c < ' ' =>
         !out.add("\\u00")
         !out.push(HEX[Int(c) >> 4])
         !out.push(HEX[Int(c) & 15])

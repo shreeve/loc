@@ -34,7 +34,7 @@ obj Sums
 
   sub take(!@, table: ?Table, loaded: Loaded, path: String)
     match <loaded
-      .counted(:lang, :buf)
+      .counted(:lang, :buf) =>
         c = scan(table, lang, buf)
         !@langs[lang].add(c)
         @files[lang] += 1

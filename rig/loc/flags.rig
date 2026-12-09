@@ -107,7 +107,7 @@ pub fun parse(args: []Static, table: ?Table) -> Command!Usage
       _ if is(arg, "--only", short: "-o") => !opts.only.push(pattern(args, !i, "--only")!)
       _ if is(arg, "--exclude-lang", short: "-x") => opts.excluded_langs[language(table, args, !i, "--exclude-lang")!] = true
       _ if is(arg, "--only-lang", short: "-l") => opts.only_langs[language(table, args, !i, "--only-lang")!] = true
-      _ if is(arg, "--jobs")
+      _ if is(arg, "--jobs") =>
         digits = value(args, !i, "--jobs") ?? ""
         n = text.parse_int(digits) catch return Usage.bad_jobs
         return Usage.bad_jobs if n < 1 or text.starts_with(digits, "+")

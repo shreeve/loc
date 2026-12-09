@@ -89,7 +89,7 @@ obj Scanner
         k = match open
           .kind(ki) => ?l.strings[ki]
           .char => ?@table.char
-          .rust_raw(hashes)
+          .rust_raw(hashes) =>
             while i < end and buf[i] != '"'
               i += 1
             break if i >= end
@@ -166,7 +166,7 @@ obj Scanner
           @outer = @lang
           match l.regions[ri]
             .tag => @pending = ri
-            .between(:close)
+            .between(:close) =>
               @region = ri
               @closer = close[0]
               @stops = ?l.region_stops[ri]
@@ -306,10 +306,10 @@ fun tag_boundary(buf: ?String, i: Int, end: Int, also: ?String) -> Bool
 fun opens_region(buf: ?String, i: Int, end: Int, l: ?Lang) -> (Int, Int)?
   for r, ri in ?l.regions
     match r
-      .tag(:name)
+      .tag(:name) =>
         if starts_with_ci(buf, i + 1, end, name) and tag_boundary(buf, i + 1 + name.len, end, ">/")
           return ri, i + 1 + name.len
-      .between(:open)
+      .between(:open) =>
         if starts_with_ci(buf, i, end, open)
           return ri, i + open.len
   none
@@ -317,13 +317,13 @@ fun opens_region(buf: ?String, i: Int, end: Int, l: ?Lang) -> (Int, Int)?
 # Where the region's closer ends; a tag with no `>` on the line closes at its end.
 fun closes_region(buf: ?String, i: Int, end: Int, r: ?Region) -> Int?
   match r
-    .tag(:name)
+    .tag(:name) =>
       closes = starts_with(buf, i, end, "</") and starts_with_ci(buf, i + 2, end, name) and tag_boundary(buf, i + 2 + name.len, end, ">")
       return none if not closes
       if text.find_any[">"](buf[..end], i) as k
         return k + 1
       end
-    .between(:close)
+    .between(:close) =>
       return none if not starts_with_ci(buf, i, end, close)
       i + close.len
 
