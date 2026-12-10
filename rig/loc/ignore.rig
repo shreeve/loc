@@ -224,7 +224,7 @@ fun ancestors(root: ?String) -> (List[IgnoreFile], String)
 
 fun parent_of(path: ?String) -> (?String)? from path
   return none if path == "/"
-  slash = text.find_last(path, "/") ?? return none
+  slash = path.last_index_of("/") ?? return none
   return path[..1] if slash == 0
   path[..slash]
 

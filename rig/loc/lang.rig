@@ -1,6 +1,5 @@
 use std.slices
 use std.sort
-use std.text
 
 # Openers of code inside a string, each closed by its matching `}`.
 DOLLAR_OPENERS = ["${"]
@@ -140,7 +139,7 @@ fun ascii_lower(s: ?String) -> String
   out = String()
   !out.reserve(s.len)
   for b in s
-    !out.push(text.to_lower(b))
+    !out.push(b.ascii_lower())
   out
 
 fun c_family(name: Static, extensions: List[Static], color: [3]U8) -> Lang
@@ -478,9 +477,9 @@ pub fun languages() -> Table
 fun mumps_routine(first: ?String) -> Bool
   return true if first.len > 0 and first[0] == ';'
   i = 0
-  if first.len > 0 and (first[0] == '%' or text.is_alpha(first[0]))
+  if first.len > 0 and (first[0] == '%' or first[0].is_ascii_alpha())
     i = 1
-    while i < first.len and (text.is_alpha(first[i]) or text.is_digit(first[i]))
+    while i < first.len and (first[i].is_ascii_alpha() or first[i].is_ascii_digit())
       i += 1
     if i < first.len and first[i] == '('
       while i < first.len and first[i] != ')'

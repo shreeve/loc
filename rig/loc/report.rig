@@ -285,7 +285,7 @@ fun shorten(path: ?String) -> String
   return String(path) if utf8.rune_count(path) <= PATH_WIDTH
   rest = path
   cut = false
-  while text.find(rest, "/") as slash
+  while rest.index_of("/") as slash
     rest = rest[slash + 1..]
     cut = true
     break if 2 + utf8.rune_count(rest) <= PATH_WIDTH
@@ -303,11 +303,11 @@ pub fun lossy(bytes: ?String) -> String
   i = 0
   while i < bytes.len
     if (!d).next(bytes[i]) as r
-      utf8.push_rune(!out, r)
+      !out.append_rune(r)
       continue if d.retry
     i += 1
   if d.pending()
-    utf8.push_rune(!out, utf8.REPLACEMENT)
+    !out.append_rune(utf8.REPLACEMENT)
   out
 
 sub json_str(out: !String, s: ?String)

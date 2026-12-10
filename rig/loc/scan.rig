@@ -258,7 +258,7 @@ fun starts_with(buf: ?String, i: Int, end: Int, s: ?String) -> Bool
 fun starts_with_ci(buf: ?String, i: Int, end: Int, s: ?String) -> Bool
   return false if i + s.len > end
   for k in 0..s.len
-    return false if text.to_lower(buf[i + k]) != text.to_lower(s[k])
+    return false if buf[i + k].ascii_lower() != s[k].ascii_lower()
   true
 
 fun hashes_at(buf: ?String, i: Int, hashes: Int) -> Bool
@@ -349,7 +349,7 @@ fun heredoc_opener(buf: ?String, i: Int, end: Int, style: Heredoc) -> (OpenHered
   else if style == .shell and j < end and buf[j] == '\'
     j += 1
   start = j
-  while j < end and (text.is_alpha(buf[j]) or text.is_digit(buf[j]) or buf[j] == '_')
+  while j < end and (buf[j].is_ascii_alpha() or buf[j].is_ascii_digit() or buf[j] == '_')
     j += 1
   return none if start == j
   word = buf[start..j]
