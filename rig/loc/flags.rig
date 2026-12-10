@@ -1,4 +1,3 @@
-use std.slices
 use std.text
 
 pub USAGE = "Usage: loc [OPTIONS] [PATH...]"
@@ -75,7 +74,7 @@ pub obj Options
   pub ?roots: List[String] = List()
 
   pub fun only_lang(?@) -> Bool
-    slices.contains(@only_langs, true)
+    @only_langs.contains(true)
 
 # -h, then --languages, anywhere before -- win over every other flag; then
 # one pass, the first error winning. A value may start with -.
@@ -113,7 +112,7 @@ pub fun parse(args: []Static, table: ?Table) -> Command!Usage
         return Usage.bad_jobs if n < 1 or digits.starts_with("+")
         opts.jobs = n
       _ => return Usage.unknown_flag(flag: lossy(arg))
-  return Usage.both_lang_flags if opts.only_lang() and slices.contains(opts.excluded_langs, true)
+  return Usage.both_lang_flags if opts.only_lang() and opts.excluded_langs.contains(true)
   !opts.roots.push(String(".")) if opts.roots.len == 0
   Command.run(opts: <opts)
 

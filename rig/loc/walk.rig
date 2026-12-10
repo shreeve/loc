@@ -3,7 +3,6 @@
 
 use std.file
 use std.par
-use std.slices
 use std.task
 use std.text
 
@@ -82,7 +81,7 @@ obj LangFilter
 
 fun lang_filter(table: ?Table, opts: ?Options) -> LangFilter
   if not opts.only_lang()
-    return LangFilter(excluded: +opts.excluded_langs, only: false, shebangs: true, by_name: slices.contains(opts.excluded_langs, true))
+    return LangFilter(excluded: +opts.excluded_langs, only: false, shebangs: true, by_name: opts.excluded_langs.contains(true))
   excluded: List[Bool] = List()
   shebangs = false
   for named, i in opts.only_langs
