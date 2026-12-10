@@ -259,11 +259,11 @@ pub fun language_list(table: ?Table, styled: Bool) -> String
   rule = g.rule()
   out = String()
   put_line(!out, styled, DIM, rule)
-  put_line(!out, styled, BOLD, String(text.trim_end(g.line(g.headers))))
+  put_line(!out, styled, BOLD, String(g.line(g.headers).trim_end()))
   put_line(!out, styled, DIM, rule)
   for cells, k in ?rows
     t = g.line(cells)
-    shown = text.trim_end(?t)
+    shown = ?t.trim_end()
     if firsts[k] >= 0
       dot_line(!out, styled, table.langs[firsts[k]].color, shown)
     else

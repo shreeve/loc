@@ -66,7 +66,7 @@ obj Scanner
         content = content[k..]
       ends = content == h.word
       if h.loose
-        ends = text.starts_with(content, h.word) and (content.len == h.word.len or not is_ident(content[h.word.len]))
+        ends = content.starts_with(h.word) and (content.len == h.word.len or not is_ident(content[h.word.len]))
       @heredoc = none if ends
       return .code
     # A byte in a string or in code makes the line code; a line without
@@ -234,7 +234,7 @@ obj Scanner
 fun scan(table: ?Table, lang: Int, buf: ?String) -> Counts
   s = Scanner(table: table, buf: buf, outer: ?table.langs[lang], lang: ?table.langs[lang], stops: ?table.langs[lang].starts)
   counts = Counts()
-  pos = BOM.len if text.starts_with(buf, BOM) else 0
+  pos = BOM.len if buf.starts_with(BOM) else 0
   while pos < buf.len
     end = text.find_any["\n"](buf, pos) ?? buf.len
     next = end + 1

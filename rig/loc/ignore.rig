@@ -31,7 +31,7 @@ fun compile_pattern(text_line: ?String) -> Pattern?
   glob = text_line[1..] if negate else text_line
   dir_only = glob.len > 0 and glob[glob.len - 1] == '/'
   glob = glob[..glob.len - 1] if dir_only
-  anchored = text.contains(glob, "/")
+  anchored = glob.contains("/")
   glob = glob[1..] if anchored and glob[0] == '/'
   return none if glob.len == 0
   steps, sets = compile_glob(glob)?
@@ -42,13 +42,13 @@ fun compile_glob(glob: ?String) -> (List[Step], List[[256]Bool])?
   steps: List[Step] = List()
   sets: List[[256]Bool] = List()
   i = 0
-  if text.starts_with(glob, "**/")
+  if glob.starts_with("**/")
     !steps.push(.any_dirs)
     i = 3
   while i < glob.len
     c = glob[i]
     after_slash = i > 0 and glob[i - 1] == '/'
-    if c == '*' and after_slash and text.starts_with(glob[i..], "**/")
+    if c == '*' and after_slash and ?glob[i..].starts_with("**/")
       !steps.push(.any_dirs)
       i += 3
     else if c == '*' and after_slash and glob[i..] == "**"
@@ -123,7 +123,7 @@ fun matches(p: ?Pattern, at: Int, subject: ?String) -> Bool
 
 fun parse_ignore(body: ?String, offset: Int) -> IgnoreFile
   patterns: List[Pattern] = List()
-  for piece in text.split(body, "\n")
+  for piece in body.split("\n")
     entry = text.strip_suffix(piece, "\r") ?? piece
     # trailing spaces go unless the last is escaped
     while entry.len > 0 and entry[entry.len - 1] == ' ' and not (entry.len > 1 and entry[entry.len - 2] == '\')
@@ -184,9 +184,9 @@ fun has_git(dir: ?String) -> Bool
 
 # Cleaned lexically, as Rust's `absolute` and `components` clean it.
 fun absolute(root: ?String) -> String
-  whole = String(root) if text.starts_with(root, "/") else String(os.cwd() catch String(), "/", root)
+  whole = String(root) if root.starts_with("/") else String(os.cwd() catch String(), "/", root)
   kept: List[?String] = List()
-  for part in text.split(?whole, "/")
+  for part in ?whole.split("/")
     if part == ".."
       _ = (!kept).pop()
     else if part.len > 0 and part != "."

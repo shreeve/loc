@@ -162,7 +162,7 @@ and reads the rest only when it counts. A failed `read`, `open`, or
 `stat` is `unreadable`, with a warning.
 
 **Report.** Widths count runes (`utf8.rune_count`), as Rust counts
-`char`s; not `text.char_count` or `text.width`. A path is shown in the
+`char`s; not `s.char_count()` or `text.width`. A path is shown in the
 Rust's order: drop a leading `./`, make it valid UTF-8, then sort,
 `shorten`, and count widths. Valid UTF-8 comes from a `utf8.Decoder` fed
 byte by byte, a byte fed again while `d.retry`, and one U+FFFD at the
