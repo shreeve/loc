@@ -1,5 +1,3 @@
-use std.text
-
 
 # Exactly SPEC's bytes: whitespace for the blank rule, and the bytes before a regex.
 enum ByteSet
@@ -22,4 +20,4 @@ WHITESPACE = byte_set[.whitespace]
 REGEX_PREV = byte_set[.regex_prev]
 
 fun is_ident(b: U8) -> Bool
-  text.is_alpha(b) or text.is_digit(b) or b == '_' or b == '$'
+  b.is_ascii_alpha() or b.is_ascii_digit() or b == '_' or b == '$'

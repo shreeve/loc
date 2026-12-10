@@ -241,7 +241,7 @@ fun shebang(head: ?String) -> (?String)? from head
   stop = text.find_any["\n\r"](rest, 0) ?? rest.len
   words = Words(s: rest[..stop], at: 0)
   first = (!words).next()?
-  base = first[(text.find_last(first, "/") ?? -1) + 1..]
+  base = first[(first.last_index_of("/") ?? -1) + 1..]
   return base if base != "env"
   while (!words).next() as w
     return w if w[0] != '-'
@@ -268,11 +268,11 @@ fun first_line(buf: ?String) -> ?String from buf
   cut[..text.find_any["\n"](cut, 0) ?? cut.len]
 
 fun base_name(path: ?String) -> ?String from path
-  path[(text.find_last(path, "/") ?? -1) + 1..]
+  path[(path.last_index_of("/") ?? -1) + 1..]
 
 # From the last . that is not the first byte.
 fun extension(name: ?String) -> (?String)? from name
-  dot = text.find_last(name, ".") ?? return none
+  dot = name.last_index_of(".") ?? return none
   return none if dot == 0
   name[dot..]
 
