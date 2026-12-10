@@ -194,12 +194,12 @@ obj Head
 
 # A file gone since the walk found it fails as `not_found`.
 fun read_head(path: ?String, device: Bool) -> Head!
-  info = file.stat(path)! ?? return file.FileError.not_found
+  info = file.stat(path)! ?? return file.Error.not_found
   if not device and info.size <= SMALL
     got = file.read(path)!
-    buf = <got ?? return file.FileError.not_found
+    buf = <got ?? return file.Error.not_found
     return Head(bytes: <buf, size: info.size, whole: true)
-  f = file.open(path)! ?? return file.FileError.not_found
+  f = file.open(path)! ?? return file.Error.not_found
   buf = String()
   while buf.len < NUL_WINDOW
     want = NUL_WINDOW - buf.len
@@ -209,9 +209,9 @@ fun read_head(path: ?String, device: Bool) -> Head!
 fun read_whole(path: ?String, device: Bool) -> String!
   if not device
     got = file.read(path)!
-    return <got ?? return file.FileError.not_found
-  info = file.stat(path)! ?? return file.FileError.not_found
-  f = file.open(path)! ?? return file.FileError.not_found
+    return <got ?? return file.Error.not_found
+  info = file.stat(path)! ?? return file.Error.not_found
+  f = file.open(path)! ?? return file.Error.not_found
   buf = String()
   while buf.len < info.size
     want = info.size - buf.len
@@ -281,11 +281,11 @@ fun label_of(name: ?String, ext: (?String)?, lower: ?String) -> String
 
 pub fun reason(e: ?error) -> String
   match e
-    file.FileError.not_found => String(MISSING)
-    file.FileError.denied => String("permission denied")
-    file.FileError.not_permitted => String("permission denied")  # EPERM, which Rust also calls PermissionDenied
-    file.FileError.is_directory => String("is a directory")
-    file.FileError.not_directory => String("not a directory")
+    file.Error.not_found => String(MISSING)
+    file.Error.denied => String("permission denied")
+    file.Error.not_permitted => String("permission denied")  # EPERM, which Rust also calls PermissionDenied
+    file.Error.is_directory => String("is a directory")
+    file.Error.not_directory => String("not a directory")
     _ => String(e)
 
 # ---- The walk --------------------------------------------------------------
@@ -474,7 +474,7 @@ pub obj Root
 # the workers are set first, as the first task starts them.
 pub fun check_roots(opts: ?Options) -> List[Root]
   if opts.jobs as asked
-    _ = task.workers(min(asked, MOST_WORKERS))
+    _ = task.set_worker_count(min(asked, MOST_WORKERS))
   several = opts.roots.len > 1
   par.map(?opts.roots, |+several, root| check_root(root, several), limit: CHECKERS)
 
@@ -484,9 +484,9 @@ fun check_root(root: ?String, several: Bool) -> Root
   c
 
 fun look(root: ?String) -> Root!
-  info = file.stat(root)! ?? return file.FileError.not_found
+  info = file.stat(root)! ?? return file.Error.not_found
   if info.kind == .directory
-    entries = file.read_dir(root)! ?? return file.FileError.not_found
+    entries = file.read_dir(root)! ?? return file.Error.not_found
     return Root(kind: info.kind, entries: <entries)
-  _ = file.open(root)! ?? return file.FileError.not_found
+  _ = file.open(root)! ?? return file.Error.not_found
   Root(kind: info.kind)

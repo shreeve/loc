@@ -6,7 +6,7 @@ for byte, styled output included. The Rust code is never changed; the
 Rig version sits beside it. Toolchain: Rig at main ed13a1c08 or later,
 and Zig 0.17.0. That Rig's blocking pool (Rig #624) bounds the file
 calls in flight, an optional field of a parameter moves like any other
-field (Rig #688), `FileError` tells EPERM (`not_permitted`) from EACCES
+field (Rig #688), `file.Error` tells EPERM (`not_permitted`) from EACCES
 (`denied`) (Rig #798), which loco words alike as Rust does, "permission
 denied", and a pattern over several fields binds them by name,
 `.between(:close)` (Rig #937, for v0.3.0).
@@ -230,7 +230,7 @@ of `test.sh`. The Rig version follows SPEC, or the closest Rig gives.
 - **Lower-casing of skipped labels.** Rust uses Unicode's rules, loco
   ASCII only, as the extension lookup in both does: `menu.РУ` is
   `.ру` in Rust and `.РУ` in loco. Accepted.
-- **Stderr wording.** An I/O error names Rig's `FileError`, not the
+- **Stderr wording.** An I/O error names Rig's `file.Error`, not the
   system's message; SPEC fixes no wording.
 
 ## Asks for Rig's standard library
