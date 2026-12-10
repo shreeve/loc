@@ -1,7 +1,6 @@
 # The scanner: one pass over a file's bytes. What survives a line is the
 # open comment, string, interpolations, heredoc, and embedded language.
 
-use std.slices
 use std.text
 
 BOM = "\xef\xbb\xbf"
@@ -381,7 +380,7 @@ fun regex_opens(buf: ?String, line_start: Int, i: Int, words: ?List[Static]) -> 
   k = j - 1
   while k > line_start and is_ident(buf[k - 1])
     k -= 1
-  slices.contains(words, buf[k..j])
+  words.contains(buf[k..j])
 
 fun regex_end(buf: ?String, at: Int, end: Int) -> Int
   i = at

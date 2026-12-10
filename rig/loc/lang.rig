@@ -1,6 +1,3 @@
-use std.slices
-use std.sort
-
 # Openers of code inside a string, each closed by its matching `}`.
 DOLLAR_OPENERS = ["${"]
 HASH_OPENERS = ["#{"]
@@ -508,12 +505,12 @@ sub prepare(langs: !List[Lang])
   for l in langs
     !names.push(l.name)
   for l in !langs
-    sort.sort_by(!l.strings, |a, b| a.open.len > b.open.len)
+    !l.strings.sort_with(|a, b| a.open.len > b.open.len)
     for r in l.regions
       want = match r
         .tag(:lang) => lang
         .between(:lang) => lang
-      !l.region_langs.push(slices.index_of(names, want) ?? panic("no language named", want))
+      !l.region_langs.push(names.index_of(want) ?? panic("no language named", want))
     l.starts = WHITESPACE
     l.starts[U8('\')] = true
     for o in l.line

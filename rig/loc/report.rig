@@ -1,4 +1,3 @@
-use std.sort
 use std.text
 use std.utf8
 
@@ -44,7 +43,7 @@ fun skipped_group(labels: ?Map[String, Skipped]) -> SkippedGroup
     !g.labels.push(SkippedLabel(label: +e.key, files: e.value.files, bytes: e.value.bytes))
     g.files += e.value.files
     g.bytes += e.value.bytes
-  sort.sort_by(!g.labels, |a, b| a.bytes > b.bytes or (a.bytes == b.bytes and a.label < b.label))
+  !g.labels.sort_with(|a, b| a.bytes > b.bytes or (a.bytes == b.bytes and a.label < b.label))
   g
 
 pub obj Report
@@ -106,7 +105,7 @@ pub obj Report
     order: List[Int] = List()
     for k in 0..rows.len
       !order.push(k)
-    sort.sort_by(!order, |?rems, a, b| rems[a] > rems[b])
+    !order.sort_with(|?rems, a, b| rems[a] > rems[b])
     for k in ?order[..left]
       cells[k] += 1
     for i, k in rows
@@ -215,8 +214,8 @@ pub fun report(table: ?Table, sums: Sums, only_lang: Bool) -> Report
     for r in found
       !rows[row_of[r.lang]].by_file.push(FileEntry(path: shown_path(r.path), counts: r.counts, bytes: r.bytes))
   for row in !rows
-    sort.sort_by(!row.by_file, |a, b| a.counts.code > b.counts.code or (a.counts.code == b.counts.code and a.path < b.path))
-  sort.sort_by(!rows, |a, b| a.counts.code > b.counts.code or (a.counts.code == b.counts.code and a.name < b.name))
+    !row.by_file.sort_with(|a, b| a.counts.code > b.counts.code or (a.counts.code == b.counts.code and a.path < b.path))
+  !rows.sort_with(|a, b| a.counts.code > b.counts.code or (a.counts.code == b.counts.code and a.name < b.name))
   Report(
     languages: <rows,
     total: total,
@@ -233,7 +232,7 @@ pub fun language_list(table: ?Table, styled: Bool) -> String
   order: List[Int] = List()
   for l, i in ?table.langs
     !order.push(i) if l.listed()
-  sort.sort_by(!order, |?table, a, b| table.langs[a].name < table.langs[b].name)
+  !order.sort_with(|?table, a, b| table.langs[a].name < table.langs[b].name)
   rows: List[List[String]] = List()
   firsts: List[Int] = List()   # the language a row starts, or -1
   for i in order
