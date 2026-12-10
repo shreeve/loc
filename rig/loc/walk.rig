@@ -247,7 +247,7 @@ fun shebang(head: ?String) -> (?String)? from head
     return w if w[0] != '-'
   none
 
-# Space and tab only, as Rust splits; text.words also splits at VT and FF.
+# Space and tab only, as Rust splits; `s.words()` also splits at VT and FF.
 obj Words
   s: ?String
   at: Int
@@ -459,7 +459,7 @@ fun lists_gitignore(entries: ?List[file.Entry]) -> Bool
   false
 
 fun join(dir: ?String, name: ?String) -> String
-  return String(dir, name) if text.ends_with(dir, "/")
+  return String(dir, name) if dir.ends_with("/")
   String(dir, "/", name)
 
 # What `check_root` found of a PATH, so the walk asks no second time.

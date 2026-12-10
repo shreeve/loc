@@ -94,7 +94,7 @@ pub fun parse(args: []Static, table: ?Table) -> Command!Usage
   i = 0
   while i < args.len : i += 1
     arg = args[i]
-    if not flags or not text.starts_with(arg, "-")
+    if not flags or not arg.starts_with("-")
       !opts.roots.push(String(arg))
       continue
     match arg
@@ -110,7 +110,7 @@ pub fun parse(args: []Static, table: ?Table) -> Command!Usage
       _ if is(arg, "--jobs") =>
         digits = value(args, !i, "--jobs") ?? ""
         n = text.parse_int(digits) catch return Usage.bad_jobs
-        return Usage.bad_jobs if n < 1 or text.starts_with(digits, "+")
+        return Usage.bad_jobs if n < 1 or digits.starts_with("+")
         opts.jobs = n
       _ => return Usage.unknown_flag(flag: lossy(arg))
   return Usage.both_lang_flags if opts.only_lang() and slices.contains(opts.excluded_langs, true)
@@ -119,14 +119,14 @@ pub fun parse(args: []Static, table: ?Table) -> Command!Usage
 
 fun value(args: []Static, i: !Int, flag: Static) -> Static?
   arg = args[i]
-  if arg.len > flag.len and text.starts_with(arg, flag) and arg[flag.len] == '='
+  if arg.len > flag.len and arg.starts_with(flag) and arg[flag.len] == '='
     return arg[flag.len + 1..]
   i += 1
   args.get(i)
 
 # The flag, its short form, or the flag with its value after =.
 fun is(arg: Static, flag: Static, short: Static = "") -> Bool
-  arg == flag or arg == short or (text.starts_with(arg, flag) and arg.len > flag.len and arg[flag.len] == '=')
+  arg == flag or arg == short or (arg.starts_with(flag) and arg.len > flag.len and arg[flag.len] == '=')
 
 fun pattern(args: []Static, i: !Int, flag: Static) -> String!Usage
   given = value(args, !i, flag) ?? ""
