@@ -306,7 +306,7 @@ pub fun lossy(bytes: ?String) -> String
       continue if d.retry
     i += 1
   if d.pending()
-    !out.append_rune(utf8.REPLACEMENT)
+    !out.append_rune(utf8.replacement)
   out
 
 sub json_str(out: !String, s: ?String)
