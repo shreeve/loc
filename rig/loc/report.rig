@@ -108,8 +108,8 @@ pub obj Report
     !order.sort_with(|?rems, a, b| rems[a] > rems[b])
     for k in ?order[..left]
       cells[k] += 1
-    for k, i in rows
-      c = @languages[i].color
+    for k, lang in rows
+      c = @languages[lang].color
       !out.add(fg(c), bg(c))
       for 0..cells[k]
         !out.add(FULL_BLOCK)
