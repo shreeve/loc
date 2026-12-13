@@ -60,29 +60,29 @@ pub obj Report
   pub fun json(?@) -> String
     out = String("{\"languages\":[")
     for i, row in ?@languages
-      !out.add(",") if i > 0
-      !out.add("{\"name\":")
+      !out.append(",") if i > 0
+      !out.append("{\"name\":")
       json_str(!out, row.name)
-      !out.add(",\"files\":", row.files)
+      !out.append(",\"files\":", row.files)
       counts_json(!out, row.counts)
-      !out.add(",\"bytes\":", row.bytes)
+      !out.append(",\"bytes\":", row.bytes)
       if @by_file
-        !out.add(",\"by_file\":[")
+        !out.append(",\"by_file\":[")
         for k, f in ?row.by_file
-          !out.add(",") if k > 0
-          !out.add("{\"path\":")
+          !out.append(",") if k > 0
+          !out.append("{\"path\":")
           json_str(!out, f.path)
           counts_json(!out, f.counts)
-          !out.add(",\"bytes\":", f.bytes, "}")
-        !out.add("]")
-      !out.add("}")
-    !out.add("],\"total\":{\"files\":", @files)
+          !out.append(",\"bytes\":", f.bytes, "}")
+        !out.append("]")
+      !out.append("}")
+    !out.append("],\"total\":{\"files\":", @files)
     counts_json(!out, @total)
-    !out.add(",\"bytes\":", @bytes, "},\"skipped\":{")
+    !out.append(",\"bytes\":", @bytes, "},\"skipped\":{")
     group_json(!out, "text", @text)
-    !out.add(",")
+    !out.append(",")
     group_json(!out, "binary", @binary)
-    !out.add("}}\n")
+    !out.append("}}\n")
     out
 
   # Glyphs keep the bar under a selection that repaints backgrounds; the
@@ -110,10 +110,10 @@ pub obj Report
       cells[k] += 1
     for k, lang in rows
       c = @languages[lang].color
-      !out.add(fg(c), bg(c))
+      !out.append(fg(c), bg(c))
       for 0..cells[k]
-        !out.add(FULL_BLOCK)
-      !out.add(RESET)
+        !out.append(FULL_BLOCK)
+      !out.append(RESET)
     out
 
   pub fun table(?@, styled: Bool) -> String
@@ -136,7 +136,7 @@ pub obj Report
     rule = g.rule()
     out = String()
     if styled and @total.code > 0
-      !out.add(@bar(g.width()), "\n")
+      !out.append(@bar(g.width()), "\n")
     put_line(!out, styled, DIM, rule)
     put_line(!out, styled, BOLD, g.line(g.headers))
     put_line(!out, styled, DIM, rule)
@@ -150,12 +150,12 @@ pub obj Report
         if @by_file
           put_line(!out, styled, DIM, rule)
       else
-        !out.add(text_line, "\n")
+        !out.append(text_line, "\n")
     put_line(!out, styled, DIM, rule)
     put_line(!out, styled, BOLD, g.line(rows[body]))
     put_line(!out, styled, DIM, rule)
     return out if @only_lang and @text.files == 0 and @binary.files == 0
-    !out.add("\n")
+    !out.append("\n")
 
     all_files = @files + @text.files
     all_bytes = @bytes + @text.bytes
@@ -189,10 +189,10 @@ pub obj Report
       b = String(with_commas(@binary.files), " binary file", "" if @binary.files == 1 else "s", ", ", size(@binary.bytes), ": ")
       shown = min(blabels.len, SHOWN_LABELS)
       for k, s in ?blabels[..shown]
-        !b.add(", ") if k > 0
-        !b.add(s.label, " ", with_commas(s.files))
+        !b.append(", ") if k > 0
+        !b.append(s.label, " ", with_commas(s.files))
       if blabels.len > SHOWN_LABELS
-        !b.add(", ", with_commas(blabels.len - SHOWN_LABELS), " more")
+        !b.append(", ", with_commas(blabels.len - SHOWN_LABELS), " more")
       put_line(!out, styled, DIM, <b)
     out
 
@@ -266,7 +266,7 @@ pub fun language_list(table: ?Table, styled: Bool) -> String
     if firsts[k] >= 0
       dot_line(!out, styled, table.langs[firsts[k]].color, shown)
     else
-      !out.add(shown, "\n")
+      !out.append(shown, "\n")
   out
 
 fun wrap(items: ?List[Static]) -> List[String]
@@ -274,7 +274,7 @@ fun wrap(items: ?List[Static]) -> List[String]
   for item in items
     n = lines.len
     if n > 0 and lines[n - 1].len + 1 + item.len <= WRAP
-      !lines[n - 1].add(" ", item)
+      !lines[n - 1].append(" ", item)
     else
       !lines.push(String(item))
   lines
@@ -313,40 +313,40 @@ pub fun lossy(bytes: ?String) -> String
 # `s` is UTF-8, and each byte escaped is ASCII, so the runs between them
 # are whole runes.
 sub json_str(out: !String, s: ?String)
-  !out.add("\"")
+  !out.append("\"")
   run = 0
   for i in 0..s.len
     c = s[i]
     continue if c >= ' ' and c != '"' and c != '\'
-    !out.add(s[run..i])
+    !out.append(s[run..i])
     run = i + 1
     match c
-      '"' => !out.add("\\\"")
-      '\' => !out.add("\\\\")
-      "\n" => !out.add("\\n")
-      "\r" => !out.add("\\r")
-      "\t" => !out.add("\\t")
-      0x08 => !out.add("\\b")
-      "\x0c" => !out.add("\\f")
+      '"' => !out.append("\\\"")
+      '\' => !out.append("\\\\")
+      "\n" => !out.append("\\n")
+      "\r" => !out.append("\\r")
+      "\t" => !out.append("\\t")
+      0x08 => !out.append("\\b")
+      "\x0c" => !out.append("\\f")
       _ =>
         h = Int(c) >> 4
         l = Int(c) & 15
-        !out.add("\\u00", HEX[h..h + 1], HEX[l..l + 1])
-  !out.add(s[run..], "\"")
+        !out.append("\\u00", HEX[h..h + 1], HEX[l..l + 1])
+  !out.append(s[run..], "\"")
 
 HEX = "0123456789abcdef"
 
 sub counts_json(out: !String, c: Counts)
-  !out.add(",\"lines\":", c.lines, ",\"blank\":", c.blank, ",\"comment\":", c.comment, ",\"code\":", c.code)
+  !out.append(",\"lines\":", c.lines, ",\"blank\":", c.blank, ",\"comment\":", c.comment, ",\"code\":", c.code)
 
 sub group_json(out: !String, key: Static, g: ?SkippedGroup)
-  !out.add("\"", key, "\":{\"files\":", g.files, ",\"bytes\":", g.bytes, ",\"labels\":[")
+  !out.append("\"", key, "\":{\"files\":", g.files, ",\"bytes\":", g.bytes, ",\"labels\":[")
   for i, s in ?g.labels
-    !out.add(",") if i > 0
-    !out.add("{\"label\":")
+    !out.append(",") if i > 0
+    !out.append("{\"label\":")
     json_str(!out, s.label)
-    !out.add(",\"files\":", s.files, ",\"bytes\":", s.bytes, "}")
-  !out.add("]}")
+    !out.append(",\"files\":", s.files, ",\"bytes\":", s.bytes, "}")
+  !out.append("]}")
 
 called fun count_cells(name: String, files: Int, c: Counts, whole: Int) -> List[String]
   cells: List[String] = List()
@@ -370,9 +370,9 @@ fun header_cells(prefix: Static, names: []Static) -> List[String]
 
 sub put_line(out: !String, styled: Bool, code: Static, s: ?String)
   if styled
-    !out.add(code, s, RESET, "\n")
+    !out.append(code, s, RESET, "\n")
   else
-    !out.add(s, "\n")
+    !out.append(s, "\n")
 
 fun size(bytes: Int) -> String
   return String(bytes, " B") if bytes < 1000
@@ -392,7 +392,7 @@ fun with_commas(n: Int) -> String
   i = (digits.len - 1) % 3 + 1
   out = String(digits[..i])
   while i < digits.len
-    !out.add(",", digits[i..i + 3])
+    !out.append(",", digits[i..i + 3])
     i += 3
   out
 
@@ -417,14 +417,14 @@ obj Grid
   fun line(?@, cells: ?List[String]) -> String
     out = String()
     for col, cell in cells
-      !out.add(GAP) if col > 0
+      !out.append(GAP) if col > 0
       gap = @widths[col] - utf8.rune_count(cell)
       if col == 0 or @left
-        !out.add(cell)
+        !out.append(cell)
         pad(!out, gap)
       else
         pad(!out, gap)
-        !out.add(cell)
+        !out.append(cell)
     out
 
   fun width(?@) -> Int
@@ -433,7 +433,7 @@ obj Grid
   fun rule(?@) -> String
     out = String()
     for 0..@width()
-      !out.add(RULE)
+      !out.append(RULE)
     out
 
 fun grid(headers: List[String], rows: ?List[List[String]], left: Bool) -> Grid
@@ -449,11 +449,11 @@ fun grid(headers: List[String], rows: ?List[List[String]], left: Bool) -> Grid
 
 sub pad(out: !String, n: Int)
   for 0..n
-    !out.add(" ")
+    !out.append(" ")
 
 # A language's line: when styled, its dot in its color over the line's two-space prefix.
 sub dot_line(out: !String, styled: Bool, c: [3]U8, line: ?String)
   if styled
-    !out.add(fg(c), DOT_GLYPH, RESET, " ", line[2..], "\n")
+    !out.append(fg(c), DOT_GLYPH, RESET, " ", line[2..], "\n")
   else
-    !out.add(line, "\n")
+    !out.append(line, "\n")

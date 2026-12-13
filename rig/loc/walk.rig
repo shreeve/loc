@@ -150,9 +150,9 @@ fun load(table: ?Table, filter: ?LangFilter, path: ?String, device: Bool) -> Loa
     li = interpreter_lang(table, head.bytes)
     return .dropped if li == none
     ready = <head.bytes if head.whole else none
-  if li == none and table.binary_exts.has(lower)
+  if li == none and table.binary_exts.contains(lower)
     return .binary(label: lossy(lower), bytes: size_on_disk(path))
-  if li == none and table.text_exts.has(lower)
+  if li == none and table.text_exts.contains(lower)
     return .text(label: lossy(lower), bytes: size_on_disk(path))
   if li == none
     head = read_head(path, device) catch |e| return unreadable(path, e)
@@ -384,9 +384,9 @@ fun overlapping(resolved: ?List[String?]) -> List[Bool]
   for i in 0..resolved.len
     shares = unresolved
     if not shares and ?resolved[i] as p
-      shares = twice.has(p) or above.has(p)
+      shares = twice.contains(p) or above.contains(p)
       for k in 0..p.len - 1
-        shares = true if p[k] == '/' and all.has(p[..k] if k > 0 else "/")
+        shares = true if p[k] == '/' and all.contains(p[..k] if k > 0 else "/")
     !flags.push(shares)
   flags
 
@@ -424,7 +424,7 @@ sub walk_dir(dir: ?String, rel: ?String, ignores: ?Ignores, selected: Bool, cx: 
   kids = Tasks[Void!]()
   spawned = false
   for e in ?entries
-    continue if e.name == ".git" or e.link or e.kind == .other
+    continue if e.name == ".git" or e.is_link or e.kind == .other
     is_dir = e.kind == .directory
     child_rel = String(rel, "/", e.name) if rel.len > 0 else +e.name
     continue if ignored(cx.pats.exclude, here, child_rel, e.name, is_dir)
