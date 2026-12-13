@@ -92,7 +92,7 @@ fun lang_filter(table: ?Table, opts: ?Options) -> LangFilter
 # The drops of `load` that read nothing, so the walker sends no such file.
 fun dropped_by_name(table: ?Table, filter: ?LangFilter, name: ?String) -> Bool
   ext = extension(name)
-  lower = ascii_lower(ext ?? "")
+  lower = (ext ?? "").ascii_lower()
   lang = table.by_extension(lower) ?? table.by_file_name(name) ?? return filter.only and (ext != none or not filter.shebangs)
   ci = table.claimant(lower) ?? return filter.excluded[lang]
   filter.excluded[lang] and filter.excluded[ci]
@@ -140,7 +140,7 @@ enum Loaded
 fun load(table: ?Table, filter: ?LangFilter, path: ?String, device: Bool) -> Loaded
   name = base_name(path)
   ext = extension(name)
-  lower = ascii_lower(ext ?? "")
+  lower = (ext ?? "").ascii_lower()
   li: Int? = table.by_extension(lower) ?? table.by_file_name(name)
   ready: String? = none  # the whole file, when its head was read whole
   if li == none and filter.only
@@ -222,9 +222,11 @@ fun size_on_disk(path: ?String) -> Int
   info = (file.stat(path) catch none) ?? return 0
   info.size
 
+# The window ends at a byte count, which may fall inside a rune.
 fun has_nul(buf: ?String) -> Bool
-  window = buf[..NUL_WINDOW] if buf.len > NUL_WINDOW else buf
-  text.find_any["\x00"](window, 0) != none
+  raw
+    window = buf[..NUL_WINDOW] if buf.len > NUL_WINDOW else buf
+    text.find_any["\x00"](window, 0) != none
 
 fun claims(table: ?Table, ci: Int, buf: ?String) -> Bool
   if ?table.langs[ci].claim as c
@@ -260,11 +262,13 @@ obj Words
       @at += 1
     @s[start..@at]
 
-# Cut at NUL_WINDOW, so the head and the whole file give the same line.
+# Cut at NUL_WINDOW, so the head and the whole file give the same line;
+# a line that long may end inside a rune, and a claim reads it as bytes.
 fun first_line(buf: ?String) -> ?String from buf
-  cut = buf[..NUL_WINDOW] if buf.len > NUL_WINDOW else buf
-  cut = text.strip_prefix(cut, BOM) ?? cut
-  cut[..text.find_any["\n"](cut, 0) ?? cut.len]
+  raw
+    cut = buf[..NUL_WINDOW] if buf.len > NUL_WINDOW else buf
+    cut = text.strip_prefix(cut, BOM) ?? cut
+    cut[..text.find_any["\n"](cut, 0) ?? cut.len]
 
 fun base_name(path: ?String) -> ?String from path
   path[(path.last_index_of("/") ?? -1) + 1..]

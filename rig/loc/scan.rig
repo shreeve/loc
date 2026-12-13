@@ -3,7 +3,7 @@
 
 use std.text
 
-BOM = "\xef\xbb\xbf"
+BOM = "\u{feff}"
 
 obj Counts
   lines: Int = 0
@@ -57,15 +57,16 @@ obj Scanner
     buf = @buf
     if @heredoc as h
       # a heredoc's body, its terminator included
-      content = buf[pos..end]
+      k = pos
       if h.indented
-        k = 0
-        while k < content.len and WHITESPACE[content[k]]
+        while k < end and WHITESPACE[buf[k]]
           k += 1
-        content = content[k..]
-      ends = content == h.word
+      ends = starts_with(buf, k, end, h.word)
+      after = k + h.word.len
       if h.loose
-        ends = content.starts_with(h.word) and (content.len == h.word.len or not is_ident(content[h.word.len]))
+        ends = ends and (after == end or not is_ident(buf[after]))
+      else
+        ends = ends and after == end
       @heredoc = none if ends
       return .code
     # A byte in a string or in code makes the line code; a line without
@@ -221,7 +222,7 @@ obj Scanner
     if @open as open and not @spans_lines(open)
       @open = none
     return .code if code
-    return .blank if blank(buf[pos..end])
+    return .blank if blank(buf, pos, end)
     .comment
 
   fun spans_lines(?@, open: Open) -> Bool
@@ -246,13 +247,18 @@ fun scan(table: ?Table, lang: Int, buf: ?String) -> Counts
     pos = next
   counts
 
-fun blank(line: ?String) -> Bool
-  for b in line
-    return false if not WHITESPACE[b]
+# The scan reads a file's bytes, which need not be UTF-8, and tests them
+# by index, so no slice of `buf` ends inside a rune.
+fun blank(buf: ?String, from: Int, to: Int) -> Bool
+  for i in from..to
+    return false if not WHITESPACE[buf[i]]
   true
 
 fun starts_with(buf: ?String, i: Int, end: Int, s: ?String) -> Bool
-  i + s.len <= end and buf[i..i + s.len] == s
+  return false if i + s.len > end
+  for k in 0..s.len
+    return false if buf[i + k] != s[k]
+  true
 
 fun starts_with_ci(buf: ?String, i: Int, end: Int, s: ?String) -> Bool
   return false if i + s.len > end
@@ -261,8 +267,8 @@ fun starts_with_ci(buf: ?String, i: Int, end: Int, s: ?String) -> Bool
   true
 
 fun hashes_at(buf: ?String, i: Int, hashes: Int) -> Bool
-  for b in buf[i..i + hashes]
-    return false if b != '#'
+  for k in i..i + hashes
+    return false if buf[k] != '#'
   true
 
 fun interp_opener(k: ?StrKind, buf: ?String, i: Int, end: Int) -> Int?
@@ -289,15 +295,17 @@ fun opens_line_comment(l: ?Lang, buf: ?String, i: Int, end: Int) -> Bool
 fun opens_block(l: ?Lang, buf: ?String, pos: Int, i: Int, end: Int) -> Bool
   open = l.block_open
   return false if open.len == 0 or not starts_with(buf, i, end, open)
-  return false if l.block_at_line_start and not blank(buf[pos..i])
+  return false if l.block_at_line_start and not blank(buf, pos, i)
   run = true
-  for b in open
+  for j in 0..open.len
+    b = open[j]
     run = false if b != open[0]
   not (run and i + open.len < end and buf[i + open.len] == open[0])
 
 fun tag_boundary(buf: ?String, i: Int, end: Int, also: ?String) -> Bool
   return true if i >= end or WHITESPACE[buf[i]]
-  for b in also
+  for j in 0..also.len
+    b = also[j]
     return true if buf[i] == b
   false
 
@@ -351,11 +359,13 @@ fun heredoc_opener(buf: ?String, i: Int, end: Int, style: Heredoc) -> (OpenHered
   while j < end and (buf[j].is_ascii_alpha() or buf[j].is_ascii_digit() or buf[j] == '_')
     j += 1
   return none if start == j
-  word = buf[start..j]
+  stop = j
   if quote as q
     return none if j >= end or buf[j] != q
     j += 1
-  return OpenHeredoc(word: word, indented: indented, loose: php), j
+  # The word is ASCII, whole runes even where the byte after it is no UTF-8.
+  raw
+    return OpenHeredoc(word: buf[start..stop], indented: indented, loose: php), j
 
 # The hashes of `r#"`, `br#"` and the like, and where the opener ends.
 fun rust_raw_opener(buf: ?String, i: Int, end: Int) -> (Int, Int)?
