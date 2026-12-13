@@ -60,7 +60,7 @@ pub obj Report
   pub fun json(?@) -> String
     out = String("{\"languages\":[")
     for i, row in ?@languages
-      !out.push(',') if i > 0
+      !out.add(",") if i > 0
       !out.add("{\"name\":")
       json_str(!out, row.name)
       !out.add(",\"files\":", row.files)
@@ -69,7 +69,7 @@ pub obj Report
       if @by_file
         !out.add(",\"by_file\":[")
         for k, f in ?row.by_file
-          !out.push(',') if k > 0
+          !out.add(",") if k > 0
           !out.add("{\"path\":")
           json_str(!out, f.path)
           counts_json(!out, f.counts)
@@ -80,7 +80,7 @@ pub obj Report
     counts_json(!out, @total)
     !out.add(",\"bytes\":", @bytes, "},\"skipped\":{")
     group_json(!out, "text", @text)
-    !out.push(',')
+    !out.add(",")
     group_json(!out, "binary", @binary)
     !out.add("}}\n")
     out
@@ -294,7 +294,8 @@ fun shorten(path: ?String) -> String
 fun shown_path(path: ?String) -> String
   lossy(text.strip_prefix(path, "./") ?? path)
 
-# As Rust's String::from_utf8_lossy writes it.
+# As Rust's String::from_utf8_lossy writes it: a path or an argument as the
+# OS gave it, which need not be UTF-8.
 pub fun lossy(bytes: ?String) -> String
   out = String()
   !out.reserve(bytes.len)
@@ -309,10 +310,17 @@ pub fun lossy(bytes: ?String) -> String
     !out.append_rune(utf8.replacement)
   out
 
+# `s` is UTF-8, and each byte escaped is ASCII, so the runs between them
+# are whole runes.
 sub json_str(out: !String, s: ?String)
-  !out.push('"')
-  for b in s
-    match b
+  !out.add("\"")
+  run = 0
+  for i in 0..s.len
+    c = s[i]
+    continue if c >= ' ' and c != '"' and c != '\'
+    !out.add(s[run..i])
+    run = i + 1
+    match c
       '"' => !out.add("\\\"")
       '\' => !out.add("\\\\")
       "\n" => !out.add("\\n")
@@ -320,12 +328,11 @@ sub json_str(out: !String, s: ?String)
       "\t" => !out.add("\\t")
       0x08 => !out.add("\\b")
       "\x0c" => !out.add("\\f")
-      c if c < ' ' =>
-        !out.add("\\u00")
-        !out.push(HEX[Int(c) >> 4])
-        !out.push(HEX[Int(c) & 15])
-      _ => !out.push(b)
-  !out.push('"')
+      _ =>
+        h = Int(c) >> 4
+        l = Int(c) & 15
+        !out.add("\\u00", HEX[h..h + 1], HEX[l..l + 1])
+  !out.add(s[run..], "\"")
 
 HEX = "0123456789abcdef"
 
@@ -335,7 +342,7 @@ sub counts_json(out: !String, c: Counts)
 sub group_json(out: !String, key: Static, g: ?SkippedGroup)
   !out.add("\"", key, "\":{\"files\":", g.files, ",\"bytes\":", g.bytes, ",\"labels\":[")
   for i, s in ?g.labels
-    !out.push(',') if i > 0
+    !out.add(",") if i > 0
     !out.add("{\"label\":")
     json_str(!out, s.label)
     !out.add(",\"files\":", s.files, ",\"bytes\":", s.bytes, "}")
@@ -382,10 +389,11 @@ UNIT_NAMES = ["KB", "MB", "GB", "TB"]
 
 fun with_commas(n: Int) -> String
   digits = String(n)
-  out = String()
-  for i, c in ?digits
-    !out.push(',') if i > 0 and (digits.len - i) % 3 == 0
-    !out.push(c)
+  i = (digits.len - 1) % 3 + 1
+  out = String(digits[..i])
+  while i < digits.len
+    !out.add(",", digits[i..i + 3])
+    i += 3
   out
 
 # In integers, so every implementation rounds alike.
@@ -441,7 +449,7 @@ fun grid(headers: List[String], rows: ?List[List[String]], left: Bool) -> Grid
 
 sub pad(out: !String, n: Int)
   for 0..n
-    !out.push(' ')
+    !out.add(" ")
 
 # A language's line: when styled, its dot in its color over the line's two-space prefix.
 sub dot_line(out: !String, styled: Bool, c: [3]U8, line: ?String)

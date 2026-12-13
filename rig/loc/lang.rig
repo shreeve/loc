@@ -132,13 +132,6 @@ pub obj Table
 fun same_ignoring_case(a: ?String, b: ?String) -> Bool
   a.len == b.len and starts_with_ci(a, 0, a.len, b)
 
-fun ascii_lower(s: ?String) -> String
-  out = String()
-  !out.reserve(s.len)
-  for b in s
-    !out.push(b.ascii_lower())
-  out
-
 fun c_family(name: Static, extensions: List[Static], color: [3]U8) -> Lang
   Lang(
     name: name,

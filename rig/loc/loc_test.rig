@@ -50,13 +50,17 @@ test "roots are cleaned as Rust cleans them"
   return false if absolute("/..") != "/"
   absolute("/") == "/"
 
+# Its input is a path or an argument as the OS gave it, which need not be
+# UTF-8; text that is not may be written only in `raw`.
 test "lossy UTF-8 matches Rust's"
-  return false if lossy("a\xffb") != "a\u{fffd}b"
-  return false if lossy("\xe2\x82") != "\u{fffd}"
-  return false if lossy("\xe2\x82x") != "\u{fffd}x"
-  return false if lossy("\xed\xa0\x80") != "\u{fffd}\u{fffd}\u{fffd}"
-  return false if lossy("\xf0\x9f\x98\x80") != "\u{1f600}"
-  lossy("caf\xc3\xa9") == "caf\u{e9}"
+  raw
+    return false if lossy("a\xffb") != "a\u{fffd}b"
+    return false if lossy("\xe2\x82") != "\u{fffd}"
+    return false if lossy("\xe2\x82x") != "\u{fffd}x"
+    return false if lossy("\xed\xa0\x80") != "\u{fffd}\u{fffd}\u{fffd}"
+    return false if lossy("\xf0\x9f\x98\x80") != "\u{1f600}"
+    return false if lossy("caf\xc3\xa9") != "caf\u{e9}"
+  true
 
 test "shebangs name their interpreter"
   return false if (shebang("#!/usr/bin/env -S python3 -u\n") ?? "") != "python3"
