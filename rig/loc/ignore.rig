@@ -140,7 +140,7 @@ fun read_ignore(dir: ?String, offset: Int) -> IgnoreFile?
 
 fun pattern_file(lines: ?List[String], offset: Int) -> IgnoreFile
   joined = String()
-  for p, i in lines
+  for i, p in lines
     !joined.push("\n") if i > 0
     !joined.add(p)
   parse_ignore(joined, offset)

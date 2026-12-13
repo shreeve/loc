@@ -39,7 +39,7 @@ obj SkippedGroup
 
 fun skipped_group(labels: ?Map[String, Skipped]) -> SkippedGroup
   g = SkippedGroup()
-  for e in ?labels.items()
+  for e in labels
     !g.labels.push(SkippedLabel(label: +e.key, files: e.value.files, bytes: e.value.bytes))
     g.files += e.value.files
     g.bytes += e.value.bytes
@@ -59,7 +59,7 @@ pub obj Report
   # As JSON.stringify writes it.
   pub fun json(?@) -> String
     out = String("{\"languages\":[")
-    for row, i in ?@languages
+    for i, row in ?@languages
       !out.push(',') if i > 0
       !out.add("{\"name\":")
       json_str(!out, row.name)
@@ -68,7 +68,7 @@ pub obj Report
       !out.add(",\"bytes\":", row.bytes)
       if @by_file
         !out.add(",\"by_file\":[")
-        for f, k in ?row.by_file
+        for k, f in ?row.by_file
           !out.push(',') if k > 0
           !out.add("{\"path\":")
           json_str(!out, f.path)
@@ -89,7 +89,7 @@ pub obj Report
   # background fills what a font's glyph leaves of the cell.
   called fun bar(?@, width: Int) -> String
     rows: List[Int] = List()
-    for l, i in ?@languages
+    for i, l in ?@languages
       !rows.push(i) if l.counts.code > 0
     out = String()
     return out if rows.len == 0 or width < rows.len
@@ -108,7 +108,7 @@ pub obj Report
     !order.sort_with(|?rems, a, b| rems[a] > rems[b])
     for k in ?order[..left]
       cells[k] += 1
-    for i, k in rows
+    for k, i in rows
       c = @languages[i].color
       !out.add(fg(c), bg(c))
       for 0..cells[k]
@@ -141,7 +141,7 @@ pub obj Report
     put_line(!out, styled, BOLD, g.line(g.headers))
     put_line(!out, styled, DIM, rule)
     # With --by-file every language is a framed section.
-    for cells, i in ?rows[..body]
+    for i, cells in ?rows[..body]
       text_line = g.line(cells)
       if colors[i] as c
         if @by_file and i > 0
@@ -188,7 +188,7 @@ pub obj Report
       blabels = ?@binary.labels
       b = String(with_commas(@binary.files), " binary file", "" if @binary.files == 1 else "s", ", ", size(@binary.bytes), ": ")
       shown = min(blabels.len, SHOWN_LABELS)
-      for s, k in ?blabels[..shown]
+      for k, s in ?blabels[..shown]
         !b.add(", ") if k > 0
         !b.add(s.label, " ", with_commas(s.files))
       if blabels.len > SHOWN_LABELS
@@ -202,7 +202,7 @@ pub fun report(table: ?Table, sums: Sums, only_lang: Bool) -> Report
   total = Counts()
   files = 0
   bytes = 0
-  for l, i in ?table.langs
+  for i, l in ?table.langs
     continue if sums.files[i] == 0
     row_of[i] = rows.len
     !rows.push(LangRow(name: l.name, files: sums.files[i], counts: sums.langs[i], bytes: sums.bytes[i], color: l.color))
@@ -230,7 +230,7 @@ pub fun report(table: ?Table, sums: Sums, only_lang: Bool) -> Report
 pub fun language_list(table: ?Table, styled: Bool) -> String
   prefix = "  " if styled else ""
   order: List[Int] = List()
-  for l, i in ?table.langs
+  for i, l in ?table.langs
     !order.push(i) if l.listed()
   !order.sort_with(|?table, a, b| table.langs[a].name < table.langs[b].name)
   rows: List[List[String]] = List()
@@ -247,7 +247,7 @@ pub fun language_list(table: ?Table, styled: Bool) -> String
       !items.push(n)
     lines = wrap(items)
     !lines.push(String()) if lines.len == 0
-    for cell, k in <lines
+    for k, cell in <lines
       first = String(prefix, l.name) if k == 0 else String()
       cells: List[String] = List()
       !cells.push(<first)
@@ -260,7 +260,7 @@ pub fun language_list(table: ?Table, styled: Bool) -> String
   put_line(!out, styled, DIM, rule)
   put_line(!out, styled, BOLD, String(g.line(g.headers).trim_end()))
   put_line(!out, styled, DIM, rule)
-  for cells, k in ?rows
+  for k, cells in ?rows
     t = g.line(cells)
     shown = ?t.trim_end()
     if firsts[k] >= 0
@@ -334,7 +334,7 @@ sub counts_json(out: !String, c: Counts)
 
 sub group_json(out: !String, key: Static, g: ?SkippedGroup)
   !out.add("\"", key, "\":{\"files\":", g.files, ",\"bytes\":", g.bytes, ",\"labels\":[")
-  for s, i in ?g.labels
+  for i, s in ?g.labels
     !out.push(',') if i > 0
     !out.add("{\"label\":")
     json_str(!out, s.label)
@@ -357,7 +357,7 @@ called fun skipped_row(label: String, files: Int, bytes: Int, whole: Int) -> Lis
 
 fun header_cells(prefix: Static, names: []Static) -> List[String]
   out: List[String] = List()
-  for name, i in names
+  for i, name in names
     !out.push(String(prefix if i == 0 else "", name))
   out
 
@@ -370,7 +370,7 @@ sub put_line(out: !String, styled: Bool, code: Static, s: ?String)
 fun size(bytes: Int) -> String
   return String(bytes, " B") if bytes < 1000
   b = U128(bytes)  # bytes × 10 must not overflow
-  for name, i in UNIT_NAMES
+  for i, name in UNIT_NAMES
     unit = U128(UNITS[i])
     tenths = (b * 10 + unit / 2) / unit
     if tenths < 10_000 or i == UNITS.len - 1
@@ -383,7 +383,7 @@ UNIT_NAMES = ["KB", "MB", "GB", "TB"]
 fun with_commas(n: Int) -> String
   digits = String(n)
   out = String()
-  for c, i in ?digits
+  for i, c in ?digits
     !out.push(',') if i > 0 and (digits.len - i) % 3 == 0
     !out.push(c)
   out
@@ -408,7 +408,7 @@ obj Grid
 
   fun line(?@, cells: ?List[String]) -> String
     out = String()
-    for cell, col in cells
+    for col, cell in cells
       !out.add(GAP) if col > 0
       gap = @widths[col] - utf8.rune_count(cell)
       if col == 0 or @left
@@ -430,7 +430,7 @@ obj Grid
 
 fun grid(headers: List[String], rows: ?List[List[String]], left: Bool) -> Grid
   widths: List[Int] = List()
-  for h, col in ?headers
+  for col, h in ?headers
     w = utf8.rune_count(h)
     w = MIN_WIDTH if col > 0 and w < MIN_WIDTH
     for cells in rows

@@ -21,7 +21,7 @@ fun main() -> Int
     .run(opts) =>
       checked = loc.check_roots(opts)
       readable = true
-      for c, i in ?checked
+      for i, c in ?checked
         if ?c.failed as why
           warn(String("loc: ", loc.lossy(opts.roots[i]), ": ", why))
           readable = false

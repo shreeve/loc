@@ -31,7 +31,7 @@ test "the bar is full blocks on their own color"
 test "sizes follow the spec rule"
   bytes = [0, 1, 999, 1000, 1049, 1050, 9999, 999949, 999950, 1000000, 1234567, 999950000, 1000000000, 1000000000000, 1230000000000000, Int.max]
   shown = ["0 B", "1 B", "999 B", "1.0 KB", "1.0 KB", "1.1 KB", "10.0 KB", "999.9 KB", "1.0 MB", "1.0 MB", "1.2 MB", "1.0 GB", "1.0 GB", "1.0 TB", "1230.0 TB", "9223372.0 TB"]
-  for b, i in bytes
+  for i, b in bytes
     return false if size(b) != shown[i]
   true
 
