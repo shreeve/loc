@@ -193,12 +193,12 @@ obj Head
 
 # A file gone since the walk found it fails as `not_found`.
 fun read_head(path: ?String, device: Bool) -> Head!
-  info = file.stat(path)! ?? return file.Error.not_found
+  info = file.stat(path)! ?? return file.Error.not_found(path: +path)
   if not device and info.size <= SMALL
     got = file.read(path)!
-    buf = <got ?? return file.Error.not_found
+    buf = <got ?? return file.Error.not_found(path: +path)
     return Head(bytes: <buf, size: info.size, whole: true)
-  f = file.open(path)! ?? return file.Error.not_found
+  f = file.open(path)! ?? return file.Error.not_found(path: +path)
   buf = String()
   while buf.len < NUL_WINDOW
     want = NUL_WINDOW - buf.len
@@ -208,9 +208,9 @@ fun read_head(path: ?String, device: Bool) -> Head!
 fun read_whole(path: ?String, device: Bool) -> String!
   if not device
     got = file.read(path)!
-    return <got ?? return file.Error.not_found
-  info = file.stat(path)! ?? return file.Error.not_found
-  f = file.open(path)! ?? return file.Error.not_found
+    return <got ?? return file.Error.not_found(path: +path)
+  info = file.stat(path)! ?? return file.Error.not_found(path: +path)
+  f = file.open(path)! ?? return file.Error.not_found(path: +path)
   buf = String()
   while buf.len < info.size
     want = info.size - buf.len
@@ -487,9 +487,9 @@ fun check_root(root: ?String, several: Bool) -> Root
   c
 
 fun look(root: ?String) -> Root!
-  info = file.stat(root)! ?? return file.Error.not_found
+  info = file.stat(root)! ?? return file.Error.not_found(path: +root)
   if info.kind == .directory
-    entries = file.read_dir(root)! ?? return file.Error.not_found
+    entries = file.read_dir(root)! ?? return file.Error.not_found(path: +root)
     return Root(kind: info.kind, entries: <entries)
-  _ = file.open(root)! ?? return file.Error.not_found
+  _ = file.open(root)! ?? return file.Error.not_found(path: +root)
   Root(kind: info.kind)
