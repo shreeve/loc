@@ -1,0 +1,12 @@
+# migrate-0.7.ledger: the files tools/migrate-0.7.py's once-steps have visited,
+# as STEP SHA256 PATH. Commit it with the migration; it is deleted at 1.0.
+loops 49c304678b7f02971105ac8befbefbce1a786b2cab57b2c6ff16cd5213f04394 rig/DESIGN.md
+loops 13bcdcbf3628d3370cb04129cedcc9c98c5b381fd3d436d6125d52b976dc2b85 rig/loc/bytes.rig
+loops c65e2140bf8de7790859e43ccda6e4a9c4152d84e334818404024a283611e6e0 rig/loc/flags.rig
+loops b78144d80b10127507e37174d14eb7be0b5a4479cac12e9f5657ef0efdfa6acd rig/loc/ignore.rig
+loops a39dad3362b269f10734a96d4159ce20e32e0a0c317ffbe7c3bb694e0f488adc rig/loc/lang.rig
+loops d5248826e10933ae3bc69be4d01b18711372d7fea479596ecb9331fc32b76cdb rig/loc/loc_test.rig
+loops 9baf3f7c7be2d51212d175a7c79a9d44f6f148c451e0faf90543a406bc5709fb rig/loc/report.rig
+loops 8b0d8c78f59f695d501274909113478904555dbdd1060a5e7594db415b56a652 rig/loc/scan.rig
+loops ce356d0091e23ef3c709d91cfdff70619d3a2dd83ce24f5a3a1ccaff959622b1 rig/loc/walk.rig
+loops 57db29ff9df4985d9d2fba4abac7087b0a2293034edd1a46592621b016dd29bb rig/main.rig

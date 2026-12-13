@@ -125,7 +125,7 @@ pub obj Table
     @by_shebang.get(interpreter) ?? none
 
   pub fun by_language(?@, name: ?String) -> Int?
-    for l, i in ?@langs
+    for i, l in ?@langs
       return i if l.listed() and same_ignoring_case(l.name, name)
     none
 
@@ -539,7 +539,7 @@ sub prepare(langs: !List[Lang])
 
 fun indexed(langs: List[Lang]) -> Table
   t = Table(langs: <langs, char: sq())
-  for l, i in t.langs
+  for i, l in t.langs
     for e in l.extensions
       !t.by_ext.put(String(e), i)
     for n in l.names

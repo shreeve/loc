@@ -50,9 +50,9 @@ obj Sums
       !@langs[i].add(o.langs[i])
       @files[i] += o.files[i]
       @bytes[i] += o.bytes[i]
-    for e in ?o.text.items()
+    for e in o.text
       tally(!@text, +e.key, e.value.files, e.value.bytes)
-    for e in ?o.binary.items()
+    for e in o.binary
       tally(!@binary, +e.key, e.value.files, e.value.bytes)
     if <o.by_file as theirs and !@by_file as mine
       for r in <theirs
@@ -84,7 +84,7 @@ fun lang_filter(table: ?Table, opts: ?Options) -> LangFilter
     return LangFilter(excluded: +opts.excluded_langs, only: false, shebangs: true, by_name: opts.excluded_langs.contains(true))
   excluded: List[Bool] = List()
   shebangs = false
-  for named, i in opts.only_langs
+  for i, named in opts.only_langs
     !excluded.push(not named)
     shebangs = true if named and table.langs[i].shebangs.len > 0
   LangFilter(excluded: <excluded, only: true, shebangs: shebangs, by_name: true)
@@ -349,7 +349,7 @@ sub walk_roots(table: ?Table, filter: ?LangFilter, opts: ?Options, checked: List
       !resolved.push(+c.resolved)
   shared = Sender(jobs: +jobs, asks: +asks, asked: +asked, table: table, filter: filter, walkers: *Cell(1), seen: Set[String]())
   sharing = overlapping(resolved)
-  for c, i in <checked
+  for i, c in <checked
     root = ?opts.roots[i]
     if sharing.len > 0 and sharing[i]
       shared.root = +root

@@ -272,7 +272,7 @@ fun interp_opener(k: ?StrKind, buf: ?String, i: Int, end: Int) -> Int?
   none
 
 fun open_string(l: ?Lang, buf: ?String, i: Int, end: Int) -> Int?
-  for k, ki in ?l.strings
+  for ki, k in ?l.strings
     return ki if starts_with(buf, i, end, k.open)
   none
 
@@ -303,7 +303,7 @@ fun tag_boundary(buf: ?String, i: Int, end: Int, also: ?String) -> Bool
 
 # The region a `<` opens, and where its opener ends.
 fun opens_region(buf: ?String, i: Int, end: Int, l: ?Lang) -> (Int, Int)?
-  for r, ri in ?l.regions
+  for ri, r in ?l.regions
     match r
       .tag(:name) =>
         if starts_with_ci(buf, i + 1, end, name) and tag_boundary(buf, i + 1 + name.len, end, ">/")
