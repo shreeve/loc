@@ -143,8 +143,8 @@ fun read_ignore(dir: ?String, offset: Int) -> IgnoreFile?
 fun pattern_file(lines: ?List[String], offset: Int) -> IgnoreFile
   joined = String()
   for i, p in lines
-    !joined.add("\n") if i > 0
-    !joined.add(p)
+    !joined.append("\n") if i > 0
+    !joined.append(p)
   parse_ignore(joined, offset)
 
 # The last matching line decides.
@@ -195,7 +195,7 @@ fun absolute(root: ?String) -> String
       !kept.push(part)
   out = String()
   for part in kept
-    !out.add("/", part)
+    !out.append("/", part)
   return String("/") if out.len == 0
   out
 

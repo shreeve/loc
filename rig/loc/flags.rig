@@ -1,4 +1,3 @@
-use std.text
 
 pub USAGE = "Usage: loc [OPTIONS] [PATH...]"
 
@@ -36,7 +35,7 @@ HELP = [
 pub fun help() -> String
   out = String()
   for line_text in HELP
-    !out.add(line_text, "\n")
+    !out.append(line_text, "\n")
   out
 
 pub enum Command
@@ -108,7 +107,7 @@ pub fun parse(args: []Static, table: ?Table) -> Command!Usage
       _ if is(arg, "--only-lang", short: "-l") => opts.only_langs[language(table, args, !i, "--only-lang")!] = true
       _ if is(arg, "--jobs") =>
         digits = value(args, !i, "--jobs") ?? ""
-        n = text.parse_int(digits) catch return Usage.bad_jobs
+        n = Int.parse(digits) catch return Usage.bad_jobs
         return Usage.bad_jobs if n < 1 or digits.starts_with("+")
         opts.jobs = n
       _ => return Usage.unknown_flag(flag: lossy(arg))
