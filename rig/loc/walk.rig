@@ -432,7 +432,7 @@ sub walk_dir(dir: ?String, rel: ?String, ignores: ?Ignores, selected: Bool, cx: 
     if not chosen and ?cx.pats.only as only
       chosen = selects(only, child_rel, e.name, is_dir)
     if is_dir and (!sender).spawns()
-      !kids.add(walk_task(join(dir, ?e.name), <child_rel, ?here, chosen, cx, sender.kid())&)
+      !kids.add(walk_task(join(dir, ?e.name), <child_rel, ?here, chosen, cx, ?sender.kid())&)
       spawned = true
     else if is_dir
       walk_dir(join(dir, e.name), child_rel, here, chosen, cx, !sender)!
