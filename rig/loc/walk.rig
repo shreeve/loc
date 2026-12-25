@@ -111,9 +111,17 @@ pub fun count_trees(table: ?Table, opts: ?Options, checked: List[Root]) -> Sums!
   asks = *Chan[Int](COUNTERS)
   w = walk_roots(table, ?filter, opts, <checked, +jobs, +asks)&
   ts = Tasks[Sums!]()
-  while (!asks).recv()! != none
+  # Where an error leaves, the tasks still running are given up by name.
+  loop
+    asked = (!asks).recv() catch |e|
+      <ts
+      <w
+      return e
+    break if asked == none
     !ts.add(counter(table, ?filter, +jobs, opts.by_file)&)
-  done = (>ts)!
+  done = (>ts) catch |e|
+    <w
+    return e
   >w!
   total = empty_sums(table.langs.len, opts.by_file)
   for s in <done
@@ -435,9 +443,13 @@ sub walk_dir(dir: ?String, rel: ?String, ignores: ?Ignores, selected: Bool, cx: 
       !kids.add(walk_task(join(dir, ?e.name), <child_rel, ?here, chosen, cx, ?sender.kid())&)
       spawned = true
     else if is_dir
-      walk_dir(join(dir, e.name), child_rel, here, chosen, cx, !sender)!
+      walk_dir(join(dir, e.name), child_rel, here, chosen, cx, !sender) catch |err|
+        <kids
+        return err
     else if chosen and not (sender.filter.by_name and dropped_by_name(sender.table, sender.filter, e.name))
-      !sender.send(Job(path: join(dir, e.name)))!
+      !sender.send(Job(path: join(dir, e.name))) catch |err|
+        <kids
+        return err
   if not spawned
     <kids  # empty: no task was started
     return
